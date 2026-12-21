@@ -39,6 +39,7 @@ class CurrentUserSerializer(
             "email",
             "first_name",
             "last_name",
+            "is_staff",
         )
 
         read_only_fields = fields

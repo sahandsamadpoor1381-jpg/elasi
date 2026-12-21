@@ -192,7 +192,7 @@ export function AccountClient() {
                 text-elasi-gold
               "
             >
-              ELASI PRIVATE PROFILE
+              داروخانه خودرو PRIVATE PROFILE
             </p>
           </div>
 
@@ -201,7 +201,7 @@ export function AccountClient() {
           </h1>
 
           <p className="mt-3 max-w-lg text-sm leading-7 text-elasi-muted">
-            هویت و اطلاعات حساب شما در فضای خصوصی ELASI.
+            هویت و اطلاعات حساب شما در فضای خصوصی داروخانه خودرو.
           </p>
 
 
@@ -278,7 +278,7 @@ export function AccountClient() {
          ===================================================== */}
 
       <section
-        aria-label="پروفایل خصوصی ELASI"
+        aria-label="پروفایل خصوصی داروخانه خودرو"
         className="
           overflow-hidden
           rounded-[2rem]
@@ -407,7 +407,7 @@ export function AccountClient() {
             >
               <div>
                 <p className="text-[10px] font-medium tracking-[0.32em] text-elasi-gold">
-                  ELASI
+                  داروخانه خودرو
                 </p>
 
                 <p className="mt-1.5 text-[8px] tracking-[0.25em] text-elasi-white/40">
@@ -494,11 +494,11 @@ export function AccountClient() {
                 >
                   {fullName
                     ? fullName
-                    : "حساب ELASI"}
+                    : "حساب داروخانه خودرو"}
                 </h2>
 
                 <p className="mt-2 text-xs leading-6 text-elasi-white/50">
-                  حساب خصوصی شما برای دسترسی به ELASI
+                  حساب خصوصی شما برای دسترسی به داروخانه خودرو
                 </p>
               </div>
 
@@ -890,7 +890,7 @@ export function AccountClient() {
                   text-elasi-muted/45
                 "
               >
-                ELASI
+                داروخانه خودرو
               </span>
 
               <div
@@ -999,7 +999,7 @@ export function AccountClient() {
           dir="ltr"
           className="tracking-[0.24em]"
         >
-          ELASI / PRIVATE PROFILE
+          داروخانه خودرو / PRIVATE PROFILE
         </span>
       </footer>
     </div>

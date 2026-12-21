@@ -463,7 +463,7 @@ export function LoginForm({
         />
 
         <p className="mb-3 text-xs font-medium tracking-[0.2em] text-elasi-gold">
-          ELASI ACCOUNT
+          داروخانه خودرو ACCOUNT
         </p>
 
         <h1 className="text-h2 text-elasi-green">

@@ -1,16 +1,14 @@
 import type { Product } from "@/types/catalog";
 
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
 
 
 function getApiBaseUrl(): string {
-  if (!API_BASE_URL) {
-    throw new Error(
-      "NEXT_PUBLIC_API_BASE_URL is not configured.",
-    );
+  if (API_BASE_URL.startsWith("http")) return API_BASE_URL;
+  if (typeof window === "undefined") {
+    return `${process.env.API_SERVER_ORIGIN || "http://127.0.0.1:8000"}${API_BASE_URL}`;
   }
-
   return API_BASE_URL;
 }
 

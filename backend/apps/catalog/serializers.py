@@ -7,6 +7,10 @@ from .models import (
     Product,
     ProductImage,
     ProductVariant,
+    ProductFitment,
+    VehicleMake,
+    VehicleModel,
+    VehicleTrim,
 )
 
 
@@ -46,6 +50,13 @@ class ProductVariantSerializer(serializers.ModelSerializer):
         model = ProductVariant
         fields = (
             "sku",
+            "manufacturer",
+            "oem_code",
+            "barcode",
+            "quality_grade",
+            "package_quantity",
+            "package_unit",
+            "warranty_months",
             "material",
             "karat",
             "purity",
@@ -61,6 +72,40 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             return obj.inventory.available
         except ObjectDoesNotExist:
             return 0
+
+
+class VehicleTrimSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VehicleTrim
+        fields = ("id", "name", "engine_code", "year_from", "year_to")
+
+
+class VehicleModelSerializer(serializers.ModelSerializer):
+    trims = VehicleTrimSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = VehicleModel
+        fields = ("id", "name", "slug", "trims")
+
+
+class VehicleMakeSerializer(serializers.ModelSerializer):
+    models = VehicleModelSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = VehicleMake
+        fields = ("id", "name", "slug", "models")
+
+
+class ProductFitmentSerializer(serializers.ModelSerializer):
+    make = serializers.CharField(source="vehicle_model.make.name", read_only=True)
+    model = serializers.CharField(source="vehicle_model.name", read_only=True)
+    model_slug = serializers.CharField(source="vehicle_model.slug", read_only=True)
+    trim_name = serializers.CharField(source="trim.name", read_only=True, default="")
+    variant_sku = serializers.CharField(source="variant.sku", read_only=True, default="")
+
+    class Meta:
+        model = ProductFitment
+        fields = ("make", "model", "model_slug", "trim_name", "variant_sku", "year_from", "year_to", "engine_code", "note", "is_verified")
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -81,6 +126,12 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
+    compatible_vehicles = ProductFitmentSerializer(
+        source="fitments",
+        many=True,
+        read_only=True,
+    )
+
     class Meta:
         model = Product
         fields = (
@@ -95,4 +146,5 @@ class ProductSerializer(serializers.ModelSerializer):
             "is_featured",
             "images",
             "variants",
+            "compatible_vehicles",
         )

@@ -6,7 +6,7 @@ import { AccountClient } from "@/components/auth/account-client";
 export const metadata: Metadata = {
   title: "حساب کاربری",
   description:
-    "پروفایل خصوصی و اطلاعات حساب کاربری شما در ELASI.",
+    "پروفایل خصوصی و اطلاعات حساب کاربری شما در داروخانه خودرو.",
 };
 
 

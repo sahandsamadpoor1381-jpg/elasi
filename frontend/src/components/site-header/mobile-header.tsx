@@ -43,10 +43,10 @@ export function MobileHeader() {
 
             <Link
               href="/"
-              aria-label="صفحه اصلی ELASI"
+              aria-label="صفحه اصلی داروخانه خودرو"
               className="text-lg font-semibold tracking-[0.18em] text-elasi-green"
             >
-              ELASI
+              داروخانه خودرو
             </Link>
 
             <div className="flex items-center justify-self-end gap-1">

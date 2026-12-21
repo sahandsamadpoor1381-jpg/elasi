@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "سبد خرید",
 
   description:
-    "محصولات انتخاب‌شده شما در سبد خرید ELASI.",
+    "محصولات انتخاب‌شده شما در سبد خرید داروخانه خودرو.",
 };
 
 

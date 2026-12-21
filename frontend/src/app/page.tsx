@@ -1,383 +1,144 @@
-import Image from "next/image";
+"use client";
 
-import { ProductCard } from "@/components/storefront/product-card";
-import { getProducts } from "@/lib/catalog-api";
-import type { Product } from "@/types/catalog";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowDownLeft, ArrowLeft, ArrowUpLeft, BadgeCheck, CarFront, ChevronDown, Search, ShoppingBag, Wrench } from "lucide-react";
+import { GarageManager } from "@/components/site-header/garage-manager";
+import { storeProducts, formatToman } from "@/data/store-products";
 
+const heroSlides = [
+  { image: "photo-1486262715619-67b85e0b08d3", kicker: "DRIVE WITH CONFIDENCE", title: "پیدا کردن قطعه‌ی درست، از اینجا شروع می‌شود.", detail: "قطعاتی که با خودروی شما جورند؛ انتخابی مطمئن برای هر مسیر." },
+  { image: "photo-1487754180451-c456f719a1fc", kicker: "BUILT FOR THE ROAD", title: "کیفیتِ مسیر، به انتخابِ قطعه بستگی دارد.", detail: "قطعات منتخب خودروهای ایرانی، با مشخصات روشن و خرید آسان." },
+  { image: "photo-1492144534655-ae79c964c9d7", kicker: "THE RIGHT FIT", title: "برای هر خودرو، انتخابی حساب‌شده.", detail: "خودرویت را مشخص کن و قطعات مرتبط را راحت‌تر پیدا کن." },
+];
+const categoryItems = ["ترمز", "موتور", "روغن و فیلتر", "برق و باتری", "بدنه و روشنایی", "بسته سرویس"];
+const makes = ["پژو", "ایران‌خودرو", "سایپا", "پارس‌خودرو"];
+const models: Record<string, string[]> = { "پژو": ["۲۰۶", "۲۰۷", "پارس", "۴۰۵"], "ایران‌خودرو": ["سمند LX", "دنا پلاس", "تارا", "رانا پلاس"], "سایپا": ["پراید ۱۳۱", "تیبا ۲", "ساینا S", "شاهین"], "پارس‌خودرو": ["کوئیک", "اطلس", "پارس تندر"] };
+const imageUrl = (id: string, width = 700) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
 
-const categoryLabels: Record<string, string> = {
-  rings: "انگشتر",
-  necklaces: "گردنبند",
-  bracelets: "دستبند",
-  earrings: "گوشواره",
-  pendants: "آویز",
-  anklets: "پابند",
-  sets: "ست و نیم‌ست",
-};
+export default function Home() {
+  const [slide, setSlide] = useState(0);
+  const [query, setQuery] = useState("");
+  const [make, setMake] = useState(makes[0]);
+  const [model, setModel] = useState("۲۰۶");
+  const [trim, setTrim] = useState("تیپ ۲");
+  const [year, setYear] = useState("۱۴۰۰");
+  const [saved, setSaved] = useState(false);
+  const [introState, setIntroState] = useState<"loading" | "leaving" | "done">("loading");
+  const [loadProgress, setLoadProgress] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let value = 0;
+    let finishTimer = 0;
+    let hideTimer = 0;
+    const timer = window.setInterval(() => {
+      value = Math.min(100, value + 4);
+      setLoadProgress(value);
+      if (value === 100) {
+        window.clearInterval(timer);
+        finishTimer = window.setTimeout(() => setIntroState("leaving"), 480);
+        hideTimer = window.setTimeout(() => setIntroState("done"), 1450);
+      }
+    }, 60);
+    return () => { window.clearInterval(timer); window.clearTimeout(finishTimer); window.clearTimeout(hideTimer); };
+  }, []);
+  useEffect(() => {
+    const targets = document.querySelectorAll<HTMLElement>(".nocturne-frame, .nocturne-signature, .nocturne-reveal");
+    targets.forEach(el => el.classList.add("nocturne-reveal"));
+    if (!("IntersectionObserver" in window)) { targets.forEach(el => el.classList.add("is-in")); return; }
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add("is-in"); observer.unobserve(entry.target); }
+    }), { threshold: 0.12, rootMargin: "0px 0px -28px 0px" });
+    targets.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        document.documentElement.style.setProperty("--scroll-progress", `${max > 0 ? (window.scrollY / max) * 100 : 0}%`);
+        document.documentElement.style.setProperty("--backdrop-shift", `${Math.min(window.scrollY * 0.035, 68)}px`);
+        document.querySelectorAll<HTMLElement>(".nocturne-reveal").forEach(target => {
+          const box = target.getBoundingClientRect();
+          const distance = box.height + window.innerHeight * 0.9;
+          const progress = distance > 0 ? Math.max(0, Math.min(1, (window.innerHeight * 0.9 - box.top) / distance)) : 1;
+          target.style.setProperty("--view-progress", progress.toFixed(3));
+        });
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, []);
+  const visibleProducts = useMemo(() => storeProducts.filter(product => `${product.name} ${product.car} ${product.category}`.includes(query.trim())), [query]);
+  const trackTilt = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "touch") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.setProperty("--tilt-x", `${-y * 7}deg`);
+    event.currentTarget.style.setProperty("--tilt-y", `${x * 9}deg`);
+    event.currentTarget.style.setProperty("--pointer-x", `${(x + 0.5) * 100}%`);
+    event.currentTarget.style.setProperty("--pointer-y", `${(y + 0.5) * 100}%`);
+  };
+  const resetTilt = (event: React.PointerEvent<HTMLElement>) => {
+    event.currentTarget.style.setProperty("--tilt-x", "0deg");
+    event.currentTarget.style.setProperty("--tilt-y", "0deg");
+  };
+  const saveVehicle = () => {
+    const label = `${make} ${model} ${trim} — ${year}`;
+    try {
+      localStorage.setItem("auto-pharmacy-garage", label);
+      const key = "auto-pharmacy-garage-list";
+      const list = JSON.parse(localStorage.getItem(key) || "[]") as { id: string; brand: string; model: string; trim: string; year: string; label: string }[];
+      if (!list.some(vehicle => vehicle.label === label)) list.push({ id: crypto.randomUUID(), brand: make, model, trim, year, label });
+      localStorage.setItem(key, JSON.stringify(list));
+      window.dispatchEvent(new Event("garage-change"));
+      setSaved(true);
+    } catch { setSaved(false); }
+  };
 
+  return <main className="nocturne-page" dir="rtl">
+    {introState !== "done" && <div className={`motion-intro${introState === "leaving" ? " is-leaving" : ""}`} role="status" aria-label={`در حال آماده‌سازی فروشگاه، ${loadProgress} درصد`}>
+      <div className="motion-backdrop" style={{ backgroundImage: `url(${imageUrl(heroSlides[0].image, 1800)})` }}/>
+      <div className="motion-panel"><span className="motion-side motion-loading">Loading</span><div className="motion-wordmark"><strong>DRIVE</strong><strong>READY</strong><small>داروخانه خودرو · PARTS FOR THE ROAD</small></div><span className="motion-side motion-percent">{loadProgress}%</span><div className="motion-meter"><i style={{ width: `${loadProgress}%` }}/></div></div>
+    </div>}
+    <div className="nocturne-backdrop" style={{ backgroundImage: `url(${imageUrl(heroSlides[slide].image, 1800)})` }} aria-hidden="true" />
+    <header className="nocturne-nav">
+      <Link href="/" className="nocturne-brand"><span className="nocturne-brand-mark"><Wrench size={19}/></span><span>داروخانه <b>خودرو</b><small>قطعه‌ی درست، مسیرِ مطمئن</small></span></Link>
+      <nav aria-label="ناوبری اصلی"><a href="#catalog">محصولات</a><a href="#fitment">انتخاب خودرو</a><Link href="/wholesale">خرید همکاری</Link></nav>
+      <div className="nocturne-tools"><GarageManager/><Link href="/login">ورود</Link><Link className="nocturne-cart" href="/cart"><ShoppingBag size={17}/><span>سبد خرید</span></Link></div>
+    </header>
 
-function getCategoryLabel(
-  slug: string,
-  fallback: string,
-): string {
-  return categoryLabels[slug] ?? fallback;
-}
-
-
-function getHeroProduct(
-  products: Product[],
-): Product | undefined {
-  return (
-    products.find(
-      (product) =>
-        product.is_featured &&
-        product.images.length > 0,
-    ) ??
-    products.find(
-      (product) => product.images.length > 0,
-    ) ??
-    products[0]
-  );
-}
-
-
-export default async function Home() {
-  const products = await getProducts();
-
-  const heroProduct = getHeroProduct(products);
-
-  const heroImage =
-    heroProduct?.images.find(
-      (image) => image.is_primary,
-    ) ?? heroProduct?.images[0];
-
-  const featuredProducts = products.filter(
-    (product) => product.is_featured,
-  );
-
-  const showcaseProducts =
-    featuredProducts.length > 0
-      ? featuredProducts.slice(0, 6)
-      : products.slice(0, 6);
-
-  const categories = Array.from(
-    new Map(
-      products.map((product) => [
-        product.category.slug,
-        product.category,
-      ]),
-    ).values(),
-  );
-
-  return (
-    <main className="overflow-hidden bg-elasi-ivory">
-      {/* =====================================================
-          HERO
-      ====================================================== */}
-      <section className="relative">
-        <div className="elasi-container py-8 sm:py-10 lg:py-14">
-          <div className="grid min-h-[620px] items-stretch gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12">
-            {/* Hero Copy */}
-            <div className="order-2 flex flex-col justify-center py-6 text-right lg:order-1 lg:py-12">
-              <p className="text-label font-medium tracking-[0.2em] text-elasi-gold">
-                ELASI JEWELRY
-              </p>
-
-              <h1 className="mt-5 max-w-2xl text-display text-elasi-green">
-                زیبایی‌ای که
-                <br />
-                با شما ماندگار
-                <br className="hidden sm:block" />
-                می‌شود.
-              </h1>
-
-              <p className="mt-7 max-w-xl text-body-lg text-elasi-muted">
-                مجموعه‌ای از جواهرات طلا و نقره با نگاهی
-                مدرن، ظریف و ماندگار؛ برای انتخاب‌هایی که
-                بخشی از استایل شخصی شما می‌شوند.
-              </p>
-
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href="#collection"
-                  className="elasi-button elasi-button--primary"
-                >
-                  مشاهده مجموعه
-                </a>
-
-                <a
-                  href="#brand-story"
-                  className="elasi-button elasi-button--secondary"
-                >
-                  داستان ELASI
-                </a>
-              </div>
-
-              {/* Hero Meta */}
-              <div className="mt-12 grid max-w-xl grid-cols-3 border-y border-elasi-green/10 py-5">
-                <div className="border-l border-elasi-green/10 px-3 first:pr-0">
-                  <p className="text-caption text-elasi-muted">
-                    متریال
-                  </p>
-
-                  <p className="mt-1 text-sm font-medium text-elasi-green">
-                    طلا و نقره
-                  </p>
-                </div>
-
-                <div className="border-l border-elasi-green/10 px-3">
-                  <p className="text-caption text-elasi-muted">
-                    سبک
-                  </p>
-
-                  <p className="mt-1 text-sm font-medium text-elasi-green">
-                    مدرن و مینیمال
-                  </p>
-                </div>
-
-                <div className="px-3">
-                  <p className="text-caption text-elasi-muted">
-                    تجربه
-                  </p>
-
-                  <p className="mt-1 text-sm font-medium text-elasi-green">
-                    انتخاب شخصی
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Hero Visual */}
-            <div className="order-1 lg:order-2">
-              <div className="relative min-h-[420px] overflow-hidden rounded-[36px] bg-white sm:min-h-[520px] lg:h-full">
-                {heroImage && heroProduct ? (
-                  <>
-                    <Image
-                      src={heroImage.image}
-                      alt={
-                        heroImage.alt_text ||
-                        heroProduct.name
-                      }
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 54vw"
-                      className="object-cover"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
-
-                    {/* Hero Product Overlay */}
-                    <div className="absolute inset-x-5 bottom-5 rounded-[24px] border border-white/20 bg-white/80 p-5 backdrop-blur-md sm:inset-x-6 sm:bottom-6">
-                      <p className="text-caption text-elasi-gold">
-                        انتخاب ELASI
-                      </p>
-
-                      <div className="mt-1 flex items-end justify-between gap-4">
-                        <div>
-                          <h2 className="text-xl font-semibold text-elasi-green sm:text-2xl">
-                            {heroProduct.name}
-                          </h2>
-
-                          <p className="mt-1 text-sm text-elasi-muted">
-                            {getCategoryLabel(
-                              heroProduct.category.slug,
-                              heroProduct.category.name,
-                            )}
-                          </p>
-                        </div>
-
-                        <a
-                          href="#collection"
-                          className="shrink-0 text-sm font-medium text-elasi-green transition-colors hover:text-elasi-gold"
-                        >
-                          مشاهده مجموعه
-                        </a>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex h-full min-h-[420px] items-center justify-center px-8 text-center sm:min-h-[520px]">
-                    <div>
-                      <p className="text-label tracking-[0.2em] text-elasi-gold">
-                        ELASI
-                      </p>
-
-                      <p className="mt-4 text-body text-elasi-muted">
-                        مجموعه جدید به‌زودی نمایش داده می‌شود.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+    <section className="nocturne-stage" aria-label="پیشنهادهای داروخانه خودرو">
+      <div className="nocturne-frame" onPointerMove={trackTilt} onPointerLeave={resetTilt}>
+        <div className="nocturne-frame-inner">
+          <div className="nocturne-topline"><span>داروخانه خودرو <i> / </i> انتخاب‌های این هفته</span><div className="manual-slider"><button onClick={() => setSlide((slide + heroSlides.length - 1) % heroSlides.length)} aria-label="اسلاید قبلی">‹</button><span>{String(slide + 1).padStart(2, "0")} <i>/</i> 0{heroSlides.length}</span><button onClick={() => setSlide((slide + 1) % heroSlides.length)} aria-label="اسلاید بعدی">›</button></div></div>
+          <div className="nocturne-intro"><div><span className="nocturne-kicker"><i/> {heroSlides[slide].kicker}</span><h1>{heroSlides[slide].title}</h1></div><p>{heroSlides[slide].detail}</p></div>
+          <div className="nocturne-card-grid" id="catalog">
+            {storeProducts.slice(0, 4).map((product, index) => <Link className="nocturne-product" href={`/products/${product.slug}`} key={product.sku} style={{ "--card-index": index } as React.CSSProperties} onPointerMove={trackTilt} onPointerLeave={resetTilt}>
+              <div className="nocturne-product-image" style={{ backgroundImage: `url(${imageUrl(product.image)})` }}><span>{product.badge}</span><b><ArrowUpLeft size={18}/></b></div>
+              <div className="nocturne-product-copy"><small>{product.category} <i>·</i> {product.brand}</small><strong>{product.name}</strong><span className="nocturne-price">{formatToman(product.price)} <small>تومان</small></span></div>
+            </Link>)}
           </div>
+          <div className="nocturne-frame-bottom"><div className="nocturne-assurance"><BadgeCheck size={17}/> ضمانت اصالت <i/> ارسال به سراسر ایران</div><a href="#fitment">کشف قطعات مناسب <span><ArrowDownLeft size={16}/></span></a></div>
         </div>
-      </section>
+      </div>
+      <div className="nocturne-signature"><span>PARTS FOR THE ROAD AHEAD</span><span>SELECTED WITH CARE · ۱۴۰۵</span></div>
+    </section>
 
-      {/* =====================================================
-          CATEGORY DISCOVERY
-      ====================================================== */}
-      {categories.length > 0 ? (
-        <section className="border-y border-elasi-green/10 bg-white/45">
-          <div className="elasi-container py-8 sm:py-10">
-            <div className="flex flex-col gap-7">
-              <div>
-                <p className="text-caption font-medium tracking-[0.18em] text-elasi-gold">
-                  DISCOVER
-                </p>
+    <section className="nocturne-fitment nocturne-reveal" id="fitment">
+      <div className="nocturne-fitment-heading"><span className="nocturne-section-index">۰۱ <i> / ۰۳</i></span><div><small>اول خودروی تو</small><h2>قطعه‌ی مناسب ماشینت را پیدا کن.</h2></div><p>خودرو را انتخاب کن تا شروع خرید دقیق‌تر باشد.</p></div>
+      <div className="nocturne-fitment-controls"><div className="nocturne-select"><select aria-label="برند خودرو" value={make} onChange={event => { setMake(event.target.value); setModel(models[event.target.value][0]); }} >{makes.map(item => <option key={item}>{item}</option>)}</select><ChevronDown size={16}/></div><div className="nocturne-select"><select aria-label="مدل خودرو" value={model} onChange={event => setModel(event.target.value)}>{(models[make] || []).map(item => <option key={item}>{item}</option>)}</select><ChevronDown size={16}/></div><div className="nocturne-select"><select aria-label="تیپ خودرو" value={trim} onChange={event => setTrim(event.target.value)}>{["تیپ ۱", "تیپ ۲", "تیپ ۵", "LX", "TU5"].map(item => <option key={item}>{item}</option>)}</select><ChevronDown size={16}/></div><div className="nocturne-select"><select aria-label="سال تولید" value={year} onChange={event => setYear(event.target.value)}>{Array.from({ length: 25 }, (_, index) => new Intl.NumberFormat("fa-IR").format(1404 - index)).map(item => <option key={item}>{item}</option>)}</select><ChevronDown size={16}/></div><button className="nocturne-submit" onClick={saveVehicle}><CarFront size={18}/>{saved ? "خودرو ذخیره شد" : "ذخیره‌ی خودروی من"}<ArrowLeft size={16}/></button></div>
+    </section>
 
-                <h2 className="mt-2 text-2xl text-elasi-green sm:text-3xl">
-                  جواهر مورد علاقه‌ات را پیدا کن
-                </h2>
-              </div>
+    <section className="nocturne-collections nocturne-reveal"><div className="nocturne-section-head"><div><span className="nocturne-section-index">۰۲ <i> / ۰۳</i></span><small>از کجا شروع کنیم؟</small><h2>قطعات، مرتب و آماده‌ی انتخاب.</h2></div><p>از سرویس روزانه تا قطعات ضروری؛ مسیر خریدت را کوتاه کن.</p></div><div className="nocturne-category-list">{categoryItems.map((category, index) => <Link href={`/products?category=${encodeURIComponent(category)}`} className="nocturne-category" key={category}><span>۰{index + 1}</span><strong>{category}</strong><ArrowUpLeft size={18}/></Link>)}</div></section>
 
-              <div className="flex flex-wrap gap-2">
-                {categories.map((category) => (
-                  <a
-                    key={category.slug}
-                    href="#collection"
-                    className="rounded-full border border-elasi-green/15 bg-elasi-ivory px-5 py-2.5 text-sm font-medium text-elasi-green transition-colors hover:border-elasi-gold hover:text-elasi-gold"
-                  >
-                    {getCategoryLabel(
-                      category.slug,
-                      category.name,
-                    )}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : null}
+    <section className="nocturne-products nocturne-reveal"><div className="nocturne-section-head"><div><span className="nocturne-section-index">۰۳ <i> / ۰۳</i></span><small>انتخاب‌های مطمئن</small><h2>قطعه‌ی بعدیِ مسیرت.</h2></div><label className="nocturne-search"><Search size={17}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="جست‌وجوی قطعه، خودرو یا دسته"/></label></div><div className="nocturne-product-list">{visibleProducts.slice(0, 6).map(product => <Link href={`/products/${product.slug}`} className="nocturne-row-product" key={product.sku}><span className="nocturne-row-image" style={{ backgroundImage: `url(${imageUrl(product.image, 300)})` }}/><span className="nocturne-row-title"><small>{product.category} · {product.sku}</small><strong>{product.name}</strong><em>{product.car}</em></span><b>{formatToman(product.price)} <small>تومان</small></b><ArrowUpLeft size={18}/></Link>)}</div>{visibleProducts.length === 0 && <p className="nocturne-empty">محصولی پیدا نشد؛ عبارت دیگری را جست‌وجو کن.</p>}<Link className="nocturne-all" href="/products">دیدن همه‌ی قطعات <ArrowLeft size={16}/></Link></section>
 
-      {/* =====================================================
-          FEATURED / SIGNATURE COLLECTION
-      ====================================================== */}
-      <section
-        id="collection"
-        className="elasi-section"
-      >
-        <div className="elasi-container">
-          <div className="mb-10 max-w-2xl sm:mb-14">
-            <p className="text-label font-medium tracking-[0.18em] text-elasi-gold">
-              SIGNATURE COLLECTION
-            </p>
-
-            <h2 className="mt-3 text-elasi-green">
-              انتخاب‌های ELASI
-            </h2>
-
-            <p className="mt-4 text-body text-elasi-muted">
-              محصولاتی با طراحی ظریف و هویت ماندگار؛
-              انتخاب‌شده برای ساختن مجموعه‌ای شخصی و متفاوت.
-            </p>
-
-            <p className="mt-5 text-sm text-elasi-muted">
-              {showcaseProducts.length > 0
-                ? `${new Intl.NumberFormat("fa-IR").format(
-                    showcaseProducts.length,
-                  )} محصول`
-                : "محصولی موجود نیست"}
-            </p>
-          </div>
-
-          {showcaseProducts.length === 0 ? (
-            <div className="rounded-[28px] border border-elasi-green/10 bg-white/50 px-6 py-16 text-center">
-              <p className="text-body text-elasi-muted">
-                در حال حاضر محصول فعالی برای نمایش وجود
-                ندارد.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),360px))] justify-center gap-x-8 gap-y-12">
-              {showcaseProducts.map((product) => (
-                <ProductCard
-                  key={product.slug}
-                  product={product}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* =====================================================
-          BRAND STORY
-      ====================================================== */}
-      <section
-        id="brand-story"
-        className="bg-elasi-green text-elasi-white"
-      >
-        <div className="elasi-container py-20 sm:py-24 lg:py-28">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-            <div>
-              <p className="text-label tracking-[0.2em] text-elasi-gold">
-                THE ELASI STORY
-              </p>
-
-              <h2
-                className="mt-4 max-w-lg"
-                style={{
-                  color: "var(--elasi-white)",
-                }}
-              >
-                جواهر، فقط یک انتخاب نیست؛ بخشی از روایت
-                شماست.
-              </h2>
-            </div>
-
-            <div className="max-w-2xl">
-              <p className="text-body-lg text-white/75">
-                ELASI با تمرکز بر فرم‌های ظریف، ترکیب‌های
-                ماندگار و زیبایی بدون اغراق شکل گرفته است.
-                هدف ما ساخت تجربه‌ای است که در آن انتخاب
-                جواهر، ساده، شخصی و نزدیک به سبک زندگی شما
-                باشد.
-              </p>
-
-              <div className="mt-8 h-px w-20 bg-elasi-gold" />
-
-              <p className="mt-7 text-sm leading-7 text-white/60">
-                طراحی آرام، جزئیات دقیق و انتخاب آگاهانه؛
-                اصولی که هویت بصری و تجربه ELASI را شکل
-                می‌دهند.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          CLOSING CTA
-      ====================================================== */}
-      <section className="elasi-section">
-        <div className="elasi-container">
-          <div className="relative overflow-hidden rounded-[36px] border border-elasi-green/10 bg-white px-6 py-16 text-center sm:px-10 sm:py-20 lg:px-16">
-            <div className="mx-auto max-w-3xl">
-              <p className="text-label tracking-[0.2em] text-elasi-gold">
-                YOUR STYLE, YOUR STORY
-              </p>
-
-              <h2 className="mt-4 text-elasi-green">
-                انتخابی که به سبک شما نزدیک‌تر است
-              </h2>
-
-              <p className="mx-auto mt-5 max-w-2xl text-body text-elasi-muted">
-                مجموعه ELASI را ببینید و میان فرم‌ها،
-                متریال‌ها و جزئیات مختلف، انتخاب مناسب خودتان
-                را پیدا کنید.
-              </p>
-
-              <a
-                href="#collection"
-                className="elasi-button elasi-button--primary mt-8"
-              >
-                مشاهده محصولات
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
+    <footer className="nocturne-footer"><Link href="/" className="nocturne-brand"><span className="nocturne-brand-mark"><Wrench size={19}/></span><span>داروخانه <b>خودرو</b><small>قطعه‌ی درست، مسیرِ مطمئن</small></span></Link><p>با خیالِ راحت، ادامه بده.</p><span>© داروخانه خودرو · ۱۴۰۵</span></footer>
+  </main>;
 }

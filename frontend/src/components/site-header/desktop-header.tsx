@@ -10,10 +10,10 @@ export function DesktopHeader() {
         <div className="flex min-h-20 items-center gap-8">
           <Link
             href="/"
-            aria-label="صفحه اصلی ELASI"
+            aria-label="صفحه اصلی داروخانه خودرو"
             className="shrink-0 text-xl font-semibold tracking-[0.18em] text-elasi-green"
           >
-            ELASI
+            داروخانه خودرو
           </Link>
 
           <div className="flex flex-1 items-center justify-center">

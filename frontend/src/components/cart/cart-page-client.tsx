@@ -46,28 +46,6 @@ function formatPersianNumber(
 }
 
 
-function getMaterialLabel(
-  material:
-    CartItem["material"],
-): string {
-  const labels: Record<
-    CartItem["material"],
-    string
-  > = {
-    gold:
-      "طلا",
-
-    silver:
-      "نقره",
-  };
-
-
-  return labels[
-    material
-  ];
-}
-
-
 function getRequestErrorMessage(
   error: unknown,
 ): string {
@@ -269,13 +247,12 @@ export function CartPageClient() {
             </h1>
 
             <p className="mx-auto mt-5 max-w-lg text-body text-elasi-muted">
-              هنوز محصولی به سبد خرید اضافه نکرده‌اید.
-              مجموعه ELASI را ببینید و انتخاب
-              خودتان را پیدا کنید.
+              هنوز قطعه‌ای به سبد خرید اضافه نکرده‌اید.
+              خودرویتان را در گاراژ انتخاب کنید و قطعه‌ی سازگار را پیدا کنید.
             </p>
 
             <Link
-              href="/#collection"
+              href="/#products"
               className="elasi-button elasi-button--primary mt-8"
             >
               مشاهده محصولات
@@ -456,31 +433,10 @@ export function CartPageClient() {
                                 text-elasi-muted
                               "
                             >
-                              <span>
-                                {getMaterialLabel(
-                                  item.material,
-                                )}
-                              </span>
-
-
-                              {item.karat ? (
-                                <span>
-                                  {formatPersianNumber(
-                                    item.karat,
-                                  )}{" "}
-                                  عیار
-                                </span>
-                              ) : null}
-
-
-                              {item.size ? (
-                                <span>
-                                  سایز{" "}
-                                  {formatPersianNumber(
-                                    item.size,
-                                  )}
-                                </span>
-                              ) : null}
+                              {item.manufacturer ? <span>{item.manufacturer}</span> : null}
+                              {item.oem_code ? <span>کد فنی: {item.oem_code}</span> : null}
+                              <span>{formatPersianNumber(item.package_quantity)} {item.package_unit === "pair" ? "جفت" : item.package_unit === "set" ? "ست" : item.package_unit === "liter" ? "لیتر" : item.package_unit === "kit" ? "بسته" : "عدد"}</span>
+                              {item.warranty_months > 0 ? <span>{formatPersianNumber(item.warranty_months)} ماه ضمانت</span> : null}
                             </div>
                           </div>
 
@@ -718,7 +674,7 @@ export function CartPageClient() {
 
 
             <Link
-              href="/#collection"
+              href="/#products"
               className="
                 elasi-button
                 elasi-button--secondary

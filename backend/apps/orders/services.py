@@ -405,6 +405,12 @@ def checkout_cart(
                     variant.product.slug
                 ),
                 sku=variant.sku,
+                manufacturer=variant.manufacturer,
+                oem_code=variant.oem_code,
+                quality_grade=variant.quality_grade,
+                package_quantity=variant.package_quantity,
+                package_unit=variant.package_unit,
+                warranty_months=variant.warranty_months,
                 material=(
                     variant.material
                 ),

@@ -67,15 +67,7 @@ function formatPersianNumber(
 function getMaterialLabel(
   material: ProductVariant["material"],
 ): string {
-  const labels: Record<
-    ProductVariant["material"],
-    string
-  > = {
-    gold: "طلا",
-    silver: "نقره",
-  };
-
-  return labels[material];
+  return material === "gold" ? "قطعه‌ی اصلی" : "قطعه‌ی جایگزین";
 }
 
 
@@ -85,14 +77,6 @@ function getVariantTitle(
   const parts: string[] = [
     getMaterialLabel(variant.material),
   ];
-
-  if (variant.karat) {
-    parts.push(
-      `${formatPersianNumber(
-        variant.karat,
-      )} عیار`,
-    );
-  }
 
   if (variant.size) {
     parts.push(

@@ -4,6 +4,12 @@ export type CartItem = {
   product_slug: string;
   image: string | null;
   sku: string;
+  manufacturer: string;
+  oem_code: string;
+  quality_grade: string;
+  package_quantity: number;
+  package_unit: string;
+  warranty_months: number;
   material: "gold" | "silver";
   karat: number | null;
   size: string;

@@ -182,6 +182,13 @@ class OrderItem(models.Model):
         max_length=80,
     )
 
+    manufacturer = models.CharField(max_length=120, blank=True)
+    oem_code = models.CharField(max_length=80, blank=True)
+    quality_grade = models.CharField(max_length=16, blank=True)
+    package_quantity = models.PositiveIntegerField(default=1)
+    package_unit = models.CharField(max_length=12, default="piece")
+    warranty_months = models.PositiveSmallIntegerField(default=0)
+
     material = models.CharField(
         max_length=10,
     )

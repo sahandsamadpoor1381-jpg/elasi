@@ -261,7 +261,7 @@ function getCheckoutErrorMessage(
       error.status === 401 ||
       error.status === 403
     ) {
-      return "برای ثبت سفارش ابتدا وارد حساب ELASI شوید.";
+      return "برای ثبت سفارش ابتدا وارد حساب داروخانه خودرو شوید.";
     }
 
 
@@ -975,7 +975,7 @@ export function CheckoutClient() {
 
 
               <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/75">
-                سفارش با موفقیت در ELASI ایجاد شده و
+                سفارش با موفقیت در داروخانه خودرو ایجاد شده و
                 اکنون در وضعیت «در انتظار پرداخت» قرار
                 دارد.
               </p>
@@ -1122,7 +1122,7 @@ export function CheckoutClient() {
           <p className="mt-4 max-w-2xl text-body text-elasi-muted">
             اطلاعات گیرنده و آدرس ارسال را وارد کنید.
             قیمت، موجودی و مبلغ نهایی هنگام ثبت سفارش
-            دوباره توسط ELASI بررسی می‌شود.
+            دوباره توسط داروخانه خودرو بررسی می‌شود.
           </p>
         </div>
 

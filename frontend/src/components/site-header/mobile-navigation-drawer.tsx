@@ -291,7 +291,7 @@ export function MobileNavigationDrawer({
               onClick={
                 onClose
               }
-              aria-label="صفحه اصلی ELASI"
+              aria-label="صفحه اصلی داروخانه خودرو"
               className="
                 text-lg
                 font-semibold
@@ -299,7 +299,7 @@ export function MobileNavigationDrawer({
                 text-elasi-green
               "
             >
-              ELASI
+              داروخانه خودرو
             </Link>
 
 

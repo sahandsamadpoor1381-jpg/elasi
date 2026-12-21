@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "تکمیل سفارش",
 
   description:
-    "تکمیل اطلاعات ارسال و ثبت سفارش ELASI.",
+    "تکمیل اطلاعات ارسال و ثبت سفارش داروخانه خودرو.",
 };
 
 

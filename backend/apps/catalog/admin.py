@@ -6,7 +6,48 @@ from .models import (
     Product,
     ProductImage,
     ProductVariant,
+    ProductFitment,
+    VehicleMake,
+    VehicleModel,
+    VehicleTrim,
 )
+
+
+class VehicleTrimInline(admin.TabularInline):
+    model = VehicleTrim
+    extra = 0
+
+
+@admin.register(VehicleMake)
+class VehicleMakeAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "is_active", "sort_order")
+    list_filter = ("is_active",)
+    search_fields = ("name", "slug")
+    prepopulated_fields = {"slug": ("name",)}
+
+
+@admin.register(VehicleModel)
+class VehicleModelAdmin(admin.ModelAdmin):
+    list_display = ("name", "make", "slug", "is_active")
+    list_filter = ("make", "is_active")
+    search_fields = ("name", "slug", "make__name")
+    autocomplete_fields = ("make",)
+    inlines = (VehicleTrimInline,)
+
+
+@admin.register(VehicleTrim)
+class VehicleTrimAdmin(admin.ModelAdmin):
+    list_display = ("name", "model", "engine_code", "year_from", "year_to", "is_active")
+    list_filter = ("model__make", "is_active")
+    search_fields = ("name", "engine_code", "model__name", "model__make__name")
+    autocomplete_fields = ("model",)
+
+
+class ProductFitmentInline(admin.TabularInline):
+    model = ProductFitment
+    extra = 0
+    autocomplete_fields = ("vehicle_model", "trim", "variant")
+    fields = ("vehicle_model", "variant", "trim", "year_from", "year_to", "engine_code", "note", "is_verified")
 
 
 @admin.register(Category)
@@ -60,6 +101,13 @@ class ProductVariantInline(admin.TabularInline):
 
     fields = (
         "sku",
+        "manufacturer",
+        "oem_code",
+        "barcode",
+        "quality_grade",
+        "package_quantity",
+        "package_unit",
+        "warranty_months",
         "material",
         "karat",
         "purity",
@@ -125,6 +173,7 @@ class ProductAdmin(admin.ModelAdmin):
     inlines = (
         ProductVariantInline,
         ProductImageInline,
+        ProductFitmentInline,
     )
 
 
@@ -133,6 +182,10 @@ class ProductVariantAdmin(admin.ModelAdmin):
     list_display = (
         "sku",
         "product",
+        "manufacturer",
+        "oem_code",
+        "quality_grade",
+        "package_quantity",
         "material",
         "karat",
         "size",
@@ -141,13 +194,17 @@ class ProductVariantAdmin(admin.ModelAdmin):
     )
 
     list_filter = (
+        "quality_grade",
+        "package_unit",
         "material",
-        "karat",
         "is_active",
     )
 
     search_fields = (
         "sku",
+        "oem_code",
+        "barcode",
+        "manufacturer",
         "product__name",
         "product__slug",
     )

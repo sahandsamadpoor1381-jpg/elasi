@@ -46,6 +46,18 @@ class CartItemSerializer(
         read_only=True,
     )
 
+    manufacturer = serializers.CharField(source="variant.manufacturer", read_only=True)
+
+    oem_code = serializers.CharField(source="variant.oem_code", read_only=True)
+
+    quality_grade = serializers.CharField(source="variant.quality_grade", read_only=True)
+
+    package_quantity = serializers.IntegerField(source="variant.package_quantity", read_only=True)
+
+    package_unit = serializers.CharField(source="variant.package_unit", read_only=True)
+
+    warranty_months = serializers.IntegerField(source="variant.warranty_months", read_only=True)
+
     material = serializers.CharField(
         source="variant.material",
         read_only=True,
@@ -87,6 +99,12 @@ class CartItemSerializer(
             "product_slug",
             "image",
             "sku",
+            "manufacturer",
+            "oem_code",
+            "quality_grade",
+            "package_quantity",
+            "package_unit",
+            "warranty_months",
             "material",
             "karat",
             "size",

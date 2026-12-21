@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/auth/login-form";
 export const metadata: Metadata = {
   title: "ورود به حساب",
   description:
-    "ورود یا ساخت حساب کاربری ELASI با شماره موبایل.",
+    "ورود یا ساخت حساب کاربری داروخانه خودرو با شماره موبایل.",
 };
 
 
@@ -160,7 +160,7 @@ export default async function LoginPage({
             >
               <div>
                 <p className="text-[10px] font-medium tracking-[0.3em] text-elasi-gold">
-                  ELASI
+                  داروخانه خودرو
                 </p>
 
                 <p className="mt-1.5 text-[8px] tracking-[0.24em] text-elasi-white/45">
@@ -189,7 +189,7 @@ export default async function LoginPage({
               "
             >
               <p className="text-[10px] font-medium tracking-[0.16em] text-elasi-gold">
-                فضای شخصی ELASI
+                فضای شخصی داروخانه خودرو
               </p>
 
               <h2
@@ -273,7 +273,7 @@ export default async function LoginPage({
               "
             >
               <span className="text-[8px] tracking-[0.22em] text-elasi-muted/40">
-                ELASI / ACCOUNT
+                داروخانه خودرو / ACCOUNT
               </span>
 
               <span className="text-[8px] tracking-[0.12em] text-elasi-muted/35">
@@ -393,7 +393,7 @@ export default async function LoginPage({
               >
                 <div>
                   <p className="text-[10px] font-medium tracking-[0.32em] text-elasi-gold">
-                    ELASI
+                    داروخانه خودرو
                   </p>
 
                   <p className="mt-2 text-[8px] tracking-[0.25em] text-elasi-white/40">
@@ -428,7 +428,7 @@ export default async function LoginPage({
                 >
                   مسیر ساده‌تر خرید
                   <br />
-                  در ELASI.
+                  در داروخانه خودرو.
                 </h2>
 
                 <p className="mt-4 max-w-[430px] text-sm leading-8 text-elasi-white/60">
